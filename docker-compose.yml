@@ -1,0 +1,66 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: property_crm
+      POSTGRES_USER: property
+      POSTGRES_PASSWORD: property
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U property -d property_crm"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment: &app_env
+      DJANGO_DEBUG: "False"
+      DJANGO_SECRET_KEY: change-me-in-production
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,web
+      DJANGO_SECURE_SSL_REDIRECT: "False"
+      DATABASE_URL: postgres://property:property@db:5432/property_crm
+      REDIS_URL: redis://redis:6379/1
+      CHANNEL_LAYER_BACKEND: channels_redis.core.RedisChannelLayer
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      SEED_ROLES: "true"
+    ports:
+      - "8000:8000"
+
+  worker:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment: *app_env
+    entrypoint: []
+    command: celery -A config worker -l info
+
+  beat:
+    build: .
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment: *app_env
+    entrypoint: []
+    command: celery -A config beat -l info
+
+volumes:
+  pgdata:

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Property Management CRM — Build Progress</title>
+<style>
+  :root{
+  --bg:#0b0f17; --panel:#121826; --panel2:#0f1522; --line:#232c3d;
+  --txt:#e6ecf5; --muted:#8b98ab; --brand:#5b8cff; --brand2:#7c5cff;
+  --ok:#2ecc71; --wip:#f5a623; --plan:#5a6b85; --danger:#ff5c7a;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{
+  margin:0; font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  color:var(--txt);
+  background:
+  radial-gradient(1200px 600px at 15% -10%, #1a2233 0, transparent 60%),
+  radial-gradient(900px 500px at 90% 0%, rgba(124,92,255,.18), transparent 55%),
+  var(--bg);
+  min-height:100vh;
+  }
+  a{color:var(--brand)}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+  header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+  .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:var(--shadow);display:grid;place-items:center;font-weight:800}
+  h1{font-size:22px;margin:0}
+  .sub{color:var(--muted);font-size:13px;margin-top:2px}
+  .banner{
+  margin:18px 0 22px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(46,204,113,.12),rgba(91,140,255,.08));
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  }
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 5px rgba(46,204,113,.15)}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line)}
+  .pill.ok{color:var(--ok);background:rgba(46,204,113,.10);border-color:rgba(46,204,113,.35)}
+  .pill.wip{color:var(--wip);background:rgba(245,166,35,.10);border-color:rgba(245,166,35,.35)}
+  .pill.plan{color:var(--plan);background:rgba(90,107,133,.12)}
+  h2{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:30px 0 14px}
+  .grid{display:grid;gap:14px}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(255px,1fr))}
+  .card{
+  background:linear-gradient(180deg,var(--panel),var(--panel2));
+  border:1px solid var(--line);border-radius:14px;padding:15px 16px;box-shadow:var(--shadow);
+  transition:transform .12s ease,border-color .12s ease;
+  }
+  .card:hover{transform:translateY(-2px);border-color:var(--brand)}
+  .card h3{margin:0 0 4px;font-size:15px}
+  .card p{margin:0 0 12px;color:var(--muted);font-size:12.5px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .bar{height:8px;border-radius:99px;background:#1c2536;overflow:hidden;margin-top:10px}
+  .bar > i{display:block;height:100%;border-radius:99px}
+  .b-ok{background:linear-gradient(90deg,#27b767,#7be7a4)}
+  .b-wip{background:linear-gradient(90deg,#d98a10,#ffc861)}
+  .b-plan{background:linear-gradient(90deg,#3d4a63,#5f7196)}
+  .num{font-variant-numeric:tabular-nums;color:var(--txt);font-weight:700}
+  .meta{color:var(--muted);font-size:12px;margin-top:10px;display:flex;gap:12px;flex-wrap:wrap}
+  .flow{
+  border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#0e1421,#0b101a);
+  padding:20px;overflow:auto;
+  }
+  .lane{display:flex;align-items:stretch;gap:12px;min-width:760px}
+  .node{
+  flex:1;min-width:150px;border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:var(--panel);
+  position:relative;
+  }
+  .node b{display:block;font-size:13px;margin-bottom:3px}
+  .flow .arrow{align-self:center;color:var(--brand);font-weight:800;font-size:18px}
+  .stack{display:flex;flex-direction:column;gap:10px}
+  .chip{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);display:inline-block;margin:3px 6px 0 0}
+  .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+  .check{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+  .tick{flex:0 0 22px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(46,204,113,.15);color:var(--ok);font-weight:800;border:1px solid rgba(46,204,113,.4)}
+  .tick.p{background:rgba(90,107,133,.15);color:var(--plan);border-color:var(--line)}
+  .tick svg{width:12px;height:12px}
+  .tl{border-left:2px solid var(--line);margin-left:8px;padding-left:22px}
+  .tl li{list-style:none;position:relative;padding:0 0 20px}
+  .tl li:before{content:"";position:absolute;left:-30px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--panel);border:2px solid var(--brand)}
+  .tl li.done:before{background:var(--ok);border-color:var(--ok)}
+  .tl li.next:before{background:var(--wip);border-color:var(--wip);box-shadow:0 0 0 5px rgba(245,166,35,.12)}
+  .tl b{font-size:14px}
+  .tl small{color:var(--muted);display:block}
+  .legend{display:flex;gap:16px;color:var(--muted);font-size:12px;margin-top:6px;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .sw{width:12px;height:12px;border-radius:4px;display:inline-block}
+  footer{color:var(--muted);font-size:12px;margin-top:34px;border-top:1px solid var(--line);padding-top:16px}
+  code{background:#0a0e16;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+  <div class="logo">PM</div>
+  <div>
+  <h1>Property Management CRM</h1>
+  <div class="sub">Django 5  ·  DRF  ·  PostgreSQL  ·  Channels &nbsp;|&nbsp; RBAC API backend</div>
+  </div>
+  <div style="margin-left:auto" class="row">
+  <span class="pill ok"><span class="dot"></span> Iteration 7 shipped</span>
+  </div>
+  </header>
+
+  <div class="banner">
+  <b>Build progress</b>
+  <span class="pill ok">7 modules done</span>
+  <span class="pill plan">1 planned</span>
+  <span class="meta" style="margin-left:auto">check: clean  ·  schema: 0 errors / 0 warnings  ·  E2E smoke: PASS (HTTP + WebSocket)</span>
+  </div>
+
+  <h2>Modules</h2>
+  <div class="grid cards">
+  <div class="card">
+  <div class="row"><h3>Auth &amp; RBAC</h3><span class="pill ok">Done</span></div>
+  <p>JWT auth, 4 roles, user provisioning, tenant registration.</p>
+  <div class="bar"><i class="b-ok" style="width:100%"></i></div>
+  <div class="meta"><span>Users  ·  Roles  ·  Tenants</span><span class="num">100%</span></div>
+  </div>
+  <div class="card">
+  <div class="row"><h3>Properties &amp; Units</h3><span class="pill ok">Done</span></div>
+  <p>Portfolio CRUD, nested units, role-scoped visibility, soft delete.</p>
+  <div class="bar"><i class="b-ok" style="width:100%"></i></div>
+  <div class="meta"><span>Properties  ·  Units</span><span class="num">100%</span></div>
+  </div>
+  <div class="card">
+  <div class="row"><h3>Leases &amp; Payments</h3><span class="pill ok">Done</span></div>
+  <p>Lease lifecycle, recurring invoices, manual + gateway payments, webhook settle.</p>
+  <div class="bar"><i class="b-ok" style="width:100%"></i></div>
+  <div class="meta"><span>Leases  ·  Invoices  ·  Payments</span><span class="num">100%</span></div>
+  </div>
+  <div class="card">
+  <div class="row"><h3>Chat / Support</h3><span class="pill ok">Done</span></div>
+  <p>GryChat-style rooms, REST + WebSocket, reactions, read receipts, presence.</p>
+  <div class="bar"><i class="b-ok" style="width:100%"></i></div>
+  <div class="meta"><span>Messages  ·  Profiles</span><span class="num">100%</span></div>
+  </div>
+  <div class="card">
+  <div class="row"><h3>Notifications</h3><span class="pill ok">Done</span></div>
+  <p>In-app delivery wired to invoices, payments and new messages.</p>
+  <div class="bar"><i class="b-ok" style="width:100%"></i></div>
+  <div class="meta"><span>In-app (email/SMS/push next)</span><span class="num">70%</span></div>
+  </div>
+  <div class="card">
+  <div class="row"><h3>Maintenance</h3><span class="pill ok">Done</span></div>
+  <p>Ticket intake, assignment workflow, triage statuses, multi-party ticket thread.</p>
+  <div class="bar"><i class="b-ok" style="width:100%"></i></div>
+  <div class="meta"><span>Tickets  ·  Messages</span><span class="num">100%</span></div>
+  </div>
+  <div class="card">
+  <div class="row"><h3>Scheduling</h3><span class="pill ok">Done</span></div>
+  <p>Appointments, per-assignee availability checks, calendar agenda, lifecycle.</p>
+  <div class="bar"><i class="b-ok" style="width:100%"></i></div>
+  <div class="meta"><span>Appointments</span><span class="num">100%</span></div>
+  </div>
+  <div class="card">
+  <div class="row"><h3>Reporting &amp; Analytics</h3><span class="pill ok">Done</span></div>
+  <p>Occupancy, revenue/arrears, maintenance and lease dashboards (role-scoped).</p>
+  <div class="bar"><i class="b-ok" style="width:100%"></i></div>
+  <div class="meta"><span>Dashboard  ·  Occupancy  ·  Revenue  ·  Arrears</span><span class="num">100%</span></div>
+  </div>
+  <div class="card">
+  <div class="row"><h3>Background Jobs</h3><span class="pill ok">Done</span></div>
+  <p>Celery beat: lease sweep, overdue refresh, rent reminders, expiry &amp; appointment alerts.</p>
+  <div class="bar"><i class="b-ok" style="width:100%"></i></div>
+  <div class="meta"><span>Celery  ·  Redis  ·  Beat</span><span class="num">100%</span></div>
+  </div>
+  <div class="card">
+  <div class="row"><h3>Production &amp; Deploy</h3><span class="pill ok">Done</span></div>
+  <p>Health probe, prod security settings, Docker Compose, CI pipeline.</p>
+  <div class="bar"><i class="b-ok" style="width:100%"></i></div>
+  <div class="meta"><span>Docker  ·  CI  ·  Health</span><span class="num">100%</span></div>
+  </div>
+  </div>
+
+  <h2>Architecture</h2>
+  <div class="flow">
+  <div style="display:flex;gap:14px;min-width:900px;align-items:stretch">
+  <div style="flex:1;border:1px solid var(--line);border-radius:14px;padding:14px;background:#0d1320">
+  <div class="pill" style="margin-bottom:10px">Clients</div>
+  <div style="color:var(--muted);font-size:12.5px">Web / Mobile app<br>Flutter-style chat client<br>Payment redirect (browser)</div>
+  </div>
+  <div style="display:grid;place-items:center;color:var(--brand);font-size:26px">&#10230;</div>
+  <div style="flex:1.4;border:1px solid var(--line);border-radius:14px;padding:14px;background:#0d1320">
+  <div class="pill" style="margin-bottom:10px">API layer (DRF)</div>
+  <div style="color:var(--muted);font-size:12.5px">JWT auth  ·  RBAC permissions  ·  envelope <code>{success,data,error}</code><br>Thin viewsets  to  services  to  models</div>
+  </div>
+  <div style="display:grid;place-items:center;color:var(--brand);font-size:26px">&#10230;</div>
+  <div style="flex:1;border:1px solid var(--line);border-radius:14px;padding:14px;background:#0d1320">
+  <div class="pill" style="margin-bottom:10px">Realtime (Channels)</div>
+  <div style="color:var(--muted);font-size:12.5px">WebSocket <code>/ws/chat/</code><br>JWT middleware  ·  room groups  ·  presence</div>
+  </div>
+  </div>
+  <div style="display:flex;gap:14px;min-width:900px;align-items:stretch;margin-top:14px">
+  <div style="flex:1.7;border:1px solid var(--line);border-radius:14px;padding:14px;background:#0d1320">
+  <div class="pill" style="margin-bottom:10px">Domain services</div>
+  <span class="chip">Accounts</span><span class="chip">Properties</span><span class="chip">Leasing</span>
+  <span class="chip">Chat</span><span class="chip">Notifications</span><span class="chip">Maintenance</span><span class="chip">Scheduling</span>
+  </div>
+  <div style="flex:1;border:1px solid var(--line);border-radius:14px;padding:14px;background:#0d1320">
+  <div class="pill" style="margin-bottom:10px">Data &amp; infra</div>
+  <span class="chip">PostgreSQL</span><span class="chip">Redis (channels/celery)</span><span class="chip">Payment gateway</span>
+  </div>
+  </div>
+  <div class="legend">
+  <span><i class="sw" style="background:#5b8cff"></i> HTTP REST</span>
+  <span><i class="sw" style="background:#7c5cff"></i> WebSocket</span>
+  <span><i class="sw" style="background:#2ecc71"></i> Verified</span>
+  </div>
+  </div>
+
+  <h2>Cycle 2 verification</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>System check</b><br><span class="meta">0 issues</span></div>
+  </div>
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>OpenAPI schema</b><br><span class="meta">0 errors / 0 warnings</span></div>
+  </div>
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Lease  to  invoice  to  payment</b><br><span class="meta">partial, full, overpay=409</span></div>
+  </div>
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Gateway checkout + webhook</b><br><span class="meta">auto-settles invoice</span></div>
+  </div>
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Chat REST</b><br><span class="meta">idempotent, reactions, unread</span></div>
+  </div>
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Chat WebSocket</b><br><span class="meta">connect, ack, ping/pong</span></div>
+  </div>
+  </div>
+
+  <h2>Cycle 4 verification</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Appointment create + RBAC</b><br><span class="meta">manager-only writes, tenant 403, cross-tenant scoping</span></div>
+  </div>
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Availability</b><br><span class="meta">overlap  to  409, busy slots + free/busy check</span></div>
+  </div>
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Agenda</b><br><span class="meta">date-range calendar, assignee filter</span></div>
+  </div>
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Lifecycle</b><br><span class="meta">confirm  to  complete/cancel/no-show, invalid 409</span></div>
+  </div>
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Reschedule</b><br><span class="meta">reopens cancelled/no-show, overlap guard</span></div>
+  </div>
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Regression</b><br><span class="meta">iter1–iter4 smoke all PASS on fresh DB</span></div>
+  </div>
+  </div>
+
+  <h2>Cycle 5–7 verification</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Dashboard &amp; reports</b><br><span class="meta">occupancy, revenue, arrears aging, maintenance, leases — role-scoped</span></div>
+  </div>
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Report access control</b><br><span class="meta">manager sees own portfolio, tenant sees own, others empty</span></div>
+  </div>
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Celery background jobs</b><br><span class="meta">expiry sweep, overdue refresh, rent/lease/appointment reminders</span></div>
+  </div>
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Beat schedule wired</b><br><span class="meta">5 tasks registered + eager execution verified</span></div>
+  </div>
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Production hardening</b><br><span class="meta">health probe 200, HTTPS/HSTS/cookie flags, deploy check clean</span></div>
+  </div>
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Deployment artifacts</b><br><span class="meta">Dockerfile, compose (web/worker/beat/db/redis), CI workflow</span></div>
+  </div>
+  <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div><b>Regression</b><br><span class="meta">iter1–iter7 smoke all PASS on fresh DB  ·  schema 0/0</span></div>
+  </div>
+  </div>
+
+  <h2>Roadmap — what's next</h2>
+  <ul class="tl">
+  <li class="done"><b>Iteration 1</b> <small>Architecture, full DB schema, Auth/RBAC, Properties &amp; Units</small></li>
+  <li class="done"><b>Iteration 2</b> <small>Leases &amp; Payments + Chat (REST &amp; WebSocket) + Notifications</small></li>
+  <li class="done"><b>Iteration 3</b> <small>Maintenance — tickets, assignment workflow, statuses, ticket thread</small></li>
+  <li class="done"><b>Iteration 4</b> <small>Scheduling — appointments, availability checks, calendar agenda</small></li>
+  <li class="done"><b>Iteration 5</b> <small>Reporting &amp; Analytics — dashboard, occupancy, revenue, arrears, maintenance, leases</small></li>
+  <li class="done"><b>Iteration 6</b> <small>Background jobs — Celery tasks + beat schedule (reminders, sweeps, alerts)</small></li>
+  <li class="done"><b>Iteration 7</b> <small>Production — health probe, security hardening, Docker/compose, CI</small></li>
+  </ul>
+
+  <footer>
+  Snapshot generated for the Property Management CRM workspace. Live API docs run at
+  <code>/api/docs/</code> (Swagger) once the dev server is up.
+  </footer>
+</div>
+</body>
+</html>

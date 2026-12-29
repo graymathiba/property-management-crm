@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Property CRM — Enterprise Console</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2c;--panel2:#0f1628;--line:#26314d;--txt:#e9eefc;--muted:#9aa3c7;--brand:#5b8cff;--brand2:#7c5cff;--ok:#22c55e;--warn:#f59e0b;--danger:#ef4444;--info:#38bdf8;--input:#0c1326;--hover:#18203a;--shadow:0 10px 40px rgba(2,6,23,.45)}
+body.light{--bg:#eef2f8;--panel:#fff;--panel2:#f8fafc;--line:#dfe7f3;--txt:#0f172a;--muted:#475569;--brand:#3b82f6;--brand2:#6366f1;--ok:#059669;--warn:#d97706;--danger:#dc2626;--info:#0284c7;--input:#fff;--hover:#f1f5fb;--shadow:0 10px 30px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font:13.5px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--txt);background:radial-gradient(1200px 700px at 10% -10%,rgba(91,140,255,.14),transparent 60%),radial-gradient(1000px 600px at 95% -5%,rgba(124,92,255,.12),transparent 55%),var(--bg);transition:background .2s,color .2s}
+a{color:var(--brand);text-decoration:none}.hidden{display:none!important}
+button,input,select,textarea{font:inherit}
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px}
+.auth-card{width:100%;max-width:420px;background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:var(--shadow)}
+.logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;font-weight:800;color:#fff}
+.brandline{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 6px}
+input,select,textarea{width:100%;background:var(--input);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 10px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(91,140,255,.16)}
+.btn{padding:9px 13px;border-radius:10px;border:0;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:var(--hover);border:1px solid var(--line);color:var(--txt);font-weight:600}
+.btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
+.btn.danger{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.err{color:var(--danger);margin-top:10px;font-size:12.5px}
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+aside{background:linear-gradient(180deg,var(--panel2),var(--panel));border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:14px;overflow:auto}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:var(--muted);cursor:pointer;font-size:13px}
+.nav:hover{background:var(--hover);color:var(--txt)}
+.nav.active{background:rgba(91,140,255,.16);color:var(--txt);border:1px solid rgba(91,140,255,.35)}
+.nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:12px 8px 4px}
+.spacer{flex:1}
+.who{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel2)}
+main{padding:16px 20px;max-width:1500px;width:100%}
+.topbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.toolbar{margin-left:auto;display:flex;gap:8px;align-items:center}
+.iconbtn{height:38px;width:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--txt);cursor:pointer}
+.panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.panel-body{padding:12px 14px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:var(--hover)}
+.pill{display:inline-flex;gap:5px;padding:2px 9px;border-radius:999px;font-size:11px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.ok{color:var(--ok);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.12)}
+.pill.warn{color:var(--warn);border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.12)}
+.pill.danger{color:var(--danger);border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.12)}
+.pill.info{color:var(--info);border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.12)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;gap:12px}
+.grid3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.grid2{grid-template-columns:1fr 1fr}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:linear-gradient(180deg,var(--panel),var(--panel2));box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--brand)}
+.k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.v{font-size:22px;font-weight:800;margin-top:3px}
+.sub{font-size:12px;color:var(--muted)}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--panel);border:1px solid var(--line);color:var(--txt);padding:10px 13px;border-radius:10px;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:120;max-width:360px}
+.toast.show{opacity:1;transform:none}.toast.bad{border-color:var(--danger)}.toast.good{border-color:var(--ok)}
+.backdrop{position:fixed;inset:0;background:rgba(3,7,18,.72);backdrop-filter:blur(2px);display:grid;place-items:center;padding:18px;z-index:100}
+.modal{width:100%;max-width:780px;max-height:90vh;overflow:auto;background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.modal.wide{max-width:1000px}
+.mhead{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line)}
+.mbody{padding:16px}.mfoot{display:flex;justify-content:flex-end;gap:8px;padding:13px 16px;border-top:1px solid var(--line)}
+.close{cursor:pointer;color:var(--muted);font-size:20px;line-height:1}
+.chatwrap{display:grid;grid-template-columns:280px 1fr;gap:12px;height:calc(100vh - 170px);min-height:420px}
+.chat-list{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.conv{padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.conv:hover{background:var(--hover)}.conv.active{background:rgba(91,140,255,.14)}
+.thread{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:72%;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);word-break:break-word}
+.msg.me{align-self:flex-end;background:rgba(91,140,255,.18);border-color:rgba(91,140,255,.5)}
+.msg .meta{font-size:10px;color:var(--muted);margin-top:3px}
+.chat-in{display:flex;gap:8px;padding:8px;border-top:1px solid var(--line)}
+.bar{height:9px;border-radius:6px;background:var(--hover);overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2))}
+.bars{display:flex;gap:6px;align-items:flex-end;height:120px;padding-top:8px}
+.bars .b{flex:1;background:linear-gradient(180deg,var(--brand),var(--brand2));border-radius:5px 5px 0 0;min-height:3px;position:relative}
+.bars .b span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:9px;color:var(--muted)}
+.muted{color:var(--muted)}.right{text-align:right}.center{text-align:center}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+@media(max-width:980px){.shell{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}aside .who{width:100%}.chatwrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="auth" class="auth">
+  <form class="auth-card" id="loginForm">
+  <div class="brandline"><div class="logo">PM</div><div><div style="font-weight:800">Property CRM</div><div class="sub">Enterprise Console</div></div></div>
+  <div class="row" style="margin-bottom:6px">
+  <button type="button" class="btn ghost sm" data-fill="admin@crm.dev|AdminPass123!">Admin</button>
+  <button type="button" class="btn ghost sm" data-fill="alice@crm.dev|ManagerPass123!">Manager</button>
+  <button type="button" class="btn ghost sm" data-fill="bob@crm.dev|TenantPass123!">Tenant</button>
+  </div>
+  <label>Email</label><input id="email" type="email" value="admin@crm.dev" autocomplete="username">
+  <label>Password</label><input id="password" type="password" value="AdminPass123!" autocomplete="current-password">
+  <button class="btn" style="width:100%;margin-top:14px" type="submit" id="loginBtn">Sign in</button>
+  <div class="err" id="loginErr"></div>
+  </form>
+</div>
+
+<div id="shell" class="shell hidden">
+  <aside>
+  <div class="brandline"><div class="logo">PM</div><div><div style="font-weight:800;font-size:13px">Property CRM</div><div class="sub" style="font-size:11px">v2.0 Enterprise</div></div></div>
+  <div class="nav-label">Overview</div>
+  <div class="nav" data-view="dashboard">Dashboard</div>
+  <div class="nav-label">Portfolio</div>
+  <div class="nav" data-view="properties">Properties</div>
+  <div class="nav" data-view="units">Units</div>
+  <div class="nav" data-view="leases">Leases</div>
+  <div class="nav" data-view="users">Users &amp; Roles</div>
+  <div class="nav-label">Finance</div>
+  <div class="nav" data-view="invoices">Invoices</div>
+  <div class="nav" data-view="payments">Payments</div>
+  <div class="nav-label">Operations</div>
+  <div class="nav" data-view="maintenance">Maintenance</div>
+  <div class="nav" data-view="appointments">Appointments</div>
+  <div class="nav-label">Engagement</div>
+  <div class="nav" data-view="chat">Chat</div>
+  <div class="nav" data-view="notifications">Notifications</div>
+  <div class="nav-label">Insights</div>
+  <div class="nav" data-view="reports">Reports</div>
+  <div class="spacer"></div>
+  <div class="who">
+  <div style="font-weight:700" id="whoName">—</div>
+  <div class="sub" id="whoEmail" style="overflow:hidden;text-overflow:ellipsis">—</div>
+  <div class="pill info" style="margin-top:6px" id="whoRole">role</div>
+  <button class="btn ghost" style="width:100%;margin-top:8px" id="logoutBtn">Sign out</button>
+  </div>
+  </aside>
+  <main>
+  <div class="topbar">
+  <div><div style="font-weight:800;font-size:18px" id="viewTitle">Dashboard</div><div class="sub" id="viewSub">Overview</div></div>
+  <div class="toolbar">
+  <button class="iconbtn" id="themeBtn" title="Toggle theme">Theme</button>
+  <button class="btn ghost" id="refreshBtn">Refresh</button>
+  <button class="btn" id="newBtn" style="display:none">+ New</button>
+  </div>
+  </div>
+  <div id="view"></div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<div id="modalRoot"></div>
+
+<script>
+(function(){
+"use strict";
+var API="/api/v1";
+var S={token:localStorage.getItem("pm_token")||"",me:null,view:"dashboard",cache:{},ws:null,chat:null,chatRoom:null,chatPeer:null};
+var TITLES={dashboard:["Dashboard","Portfolio overview"],properties:["Properties","Manage buildings & portfolio"],units:["Units","Rooms and rentable spaces"],leases:["Leases","Tenancy agreements"],users:["Users & Roles","Staff, tenants and access"],invoices:["Invoices","Billing & collections"],payments:["Payments","Received money"],maintenance:["Maintenance","Tickets & work orders"],appointments:["Appointments","Viewings, inspections & visits"],chat:["Chat","Real-time messaging"],notifications:["Notifications","Your alerts"],reports:["Reports","Analytics & insights"]};
+
+function $s(s,r){return (r||document).querySelector(s);}
+function $sa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function qs(p){return new URLSearchParams(p||{});}
+function getCookie(n){var m=document.cookie.match("(^|;)\\s*"+n+"\\s*=\\s*([^;]+)");return m?decodeURIComponent(m[2]):"";}
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function money(v){if(v==null||v==="")return "$0.00";return "$"+Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
+function num(v){return v==null?"—":Number(v).toLocaleString();}
+function pct(v){return v==null?"—":(Number(v)*100).toFixed(1)+"%";}
+function dt(v){if(!v)return "—";var d=new Date(v);return isNaN(d)?"—":d.toLocaleString();}
+function dd(v){if(!v)return "—";var d=new Date(v);return isNaN(d)?"—":d.toLocaleDateString();}
+function shortId(v){return v?String(v).slice(0,8):"—";}
+
+function toast(msg,kind){var t=$s("#toast");t.className="toast show "+(kind||"");t.textContent=msg;clearTimeout(t._t);t._t=setTimeout(function(){t.className="toast "+(kind||"");},3200);}
+
+async function api(path,opts){
+  opts=opts||{};opts.headers=opts.headers||{};
+  if(S.token)opts.headers["Authorization"]="Bearer "+S.token;
+  if(opts.body&&typeof opts.body==="object"){opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(opts.body);}
+  var csrf=getCookie("csrftoken");if(csrf)opts.headers["X-CSRFToken"]=csrf;
+  var r=await fetch(API+path,opts);
+  var data=null;try{data=await r.json();}catch(e){data=null;}
+  if(r.status===401){signOut();throw {status:401,data:data};}
+  if(!r.ok){var msg=(data&&(data.error||data.detail))||("HTTP "+r.status);throw {status:r.status,data:data,message:msg};}
+  return data;
+}
+function listData(res){var d=res&&res.data;if(d&&Array.isArray(d.results))return {items:d.results,count:d.count};if(Array.isArray(d))return {items:d,count:d.length};return {items:[],count:0};}
+
+/* ---------- auth ---------- */
+function signOut(){localStorage.removeItem("pm_token");S.token="";S.me=null;if(S.ws){try{S.ws.close();}catch(e){}}S.ws=null;$s("#shell").classList.add("hidden");$s("#auth").classList.remove("hidden");}
+function showApp(){$s("#auth").classList.add("hidden");$s("#shell").classList.remove("hidden");}
+$s("#loginForm").addEventListener("submit",async function(e){
+  e.preventDefault();var b=$s("#loginBtn");b.disabled=true;$s("#loginErr").textContent="";
+  try{
+  var res=await api("/auth/login/",{method:"POST",body:{email:$s("#email").value.trim(),password:$s("#password").value}});
+  S.token=res.data.tokens.access;localStorage.setItem("pm_token",S.token);S.me=res.data.user;
+  showApp();paintWho();go("dashboard");
+  }catch(err){$s("#loginErr").textContent=(err&&(err.message||(err.data&&err.data.error)))||"Login failed";}
+  b.disabled=false;
+});
+$sa("[data-fill]").forEach(function(btn){btn.addEventListener("click",function(){var p=btn.getAttribute("data-fill").split("|");$s("#email").value=p[0];$s("#password").value=p[1];});});
+$s("#logoutBtn").addEventListener("click",signOut);
+
+/* ---------- theme ---------- */
+var theme=localStorage.getItem("pm_theme")||"dark";
+function applyTheme(){document.body.classList.toggle("light",theme==="light");$s("#themeBtn").textContent=theme==="light"?"Dark":"Light";}
+$s("#themeBtn").addEventListener("click",function(){theme=theme==="light"?"dark":"light";localStorage.setItem("pm_theme",theme);applyTheme();});
+applyTheme();
+
+/* ---------- nav ---------- */
+$sa(".nav").forEach(function(n){n.addEventListener("click",function(){go(n.getAttribute("data-view"));});});
+$s("#refreshBtn").addEventListener("click",function(){go(S.view,true);});
+
+function paintWho(){if(!S.me)return;$s("#whoName").textContent=S.me.name||"—";$s("#whoEmail").textContent=S.me.email||"—";$s("#whoRole").textContent=S.me.role_name||(S.me.is_active?"active":"—");}
+function setActive(view){$sa(".nav").forEach(function(n){n.classList.toggle("active",n.getAttribute("data-view")===view);});}
+function go(view,force){S.view=view;setActive(view);var t=TITLES[view]||[view,""];$s("#viewTitle").textContent=t[0];$s("#viewSub").textContent=t[1];$s("#newBtn").style.display="none";$s("#view").innerHTML='<div class="empty">Loading…</div>';(RENDER[view]||function(){$s("#view").innerHTML='<div class="empty">Not implemented</div>';})(force);}
+function actionBtn(label){var b=$s("#newBtn");b.style.display="";b.textContent=label;b.onclick=null;return b;}
+
+/* ---------- modal ---------- */
+function openModal(title,bodyHTML,footerHTML,wide){
+  var root=$s("#modalRoot");
+  root.innerHTML='<div class="backdrop"><div class="modal'+(wide?" wide":"")+'"><div class="mhead"><div style="font-weight:800">'+esc(title)+'</div><div class="close" id="mClose">×</div></div><div class="mbody">'+bodyHTML+'</div>'+(footerHTML?'<div class="mfoot">'+footerHTML+'</div>':'')+'</div></div>';
+  $s("#mClose").onclick=closeModal;
+  root.querySelector(".backdrop").addEventListener("click",function(e){if(e.target===this)closeModal();});
+  return root;
+}
+function closeModal(){$s("#modalRoot").innerHTML="";}
+function field(label,inner){return '<label>'+esc(label)+'</label>'+inner;}
+function options(items,valKey,lblKey,sel){return items.map(function(i){var v=(typeof i==="string")?i:i[valKey];var l=(typeof i==="string")?i:i[lblKey];return '<option value="'+esc(v)+'"'+(String(v)===String(sel)?" selected":"")+'>'+esc(l)+'</option>';}).join("");}
+
+/* status helpers */
+function pillFor(status){
+  var map={active:"ok",occupied:"ok",paid:"ok",resolved:"ok",closed:"ok",completed:"ok",confirmed:"ok",success:"ok",issued:"info",in_progress:"info",assigned:"info",scheduled:"info",partial:"warn",partially_paid:"warn",overdue:"danger",cancelled:"danger",terminated:"danger",failed:"danger",blacklisted:"danger",urgent:"danger",high:"warn",draft:"",vacant:"warn",pending:"warn"};
+  var k=map[String(status).toLowerCase()]||"";return '<span class="pill '+k+'">'+esc(String(status||"—").replace(/_/g," "))+'</span>';
+}
+
+/* ============ DASHBOARD ============ */
+var RENDER={};
+RENDER.dashboard=async function(){
+  try{
+  var [d,rev]=await Promise.all([api("/reports/dashboard/"),api("/reports/revenue/?interval=month")]);
+  var x=d.data,o=x.occupancy,inv=x.invoices,m=x.maintenance;
+  var html='<div class="grid grid3">'
+  +kpi("Properties",num(x.properties),"Portfolio")
+  +kpi("Units",num(x.units),o.occupied+" occupied  ·  "+o.vacant+" vacant")
+  +kpi("Occupancy",pct(o.occupancy_rate),"across all units")
+  +kpi("Tenants",num(x.tenants),"active profiles")
+  +kpi("Collected (total)",money(x.collected_total),"all time")
+  +kpi("Collected (month)",money(x.collected_this_month),"this month")
+  +kpi("Outstanding",money(inv.outstanding),"unpaid balances")
+  +kpi("Open tickets",num(m.open),m.urgent_open+" urgent")
+  +kpi("Leases",num(Object.keys(x.leases||{}).reduce(function(a,k){return a+(x.leases[k]||0);},0)),leaseSummary(x.leases))
+  +'</div>';
+  html+='<div class="grid grid2" style="margin-top:12px">';
+  html+='<div class="panel"><div class="panel-head"><div style="font-weight:700">Monthly revenue</div><div class="sub">total '+money(rev.data.total)+'</div></div><div class="panel-body">'+revenueChart(rev.data.points)+'</div></div>';
+  html+='<div class="panel"><div class="panel-head"><div style="font-weight:700">Operations</div></div><div class="panel-body"><table>'
+  +'<tr><td>Tickets open</td><td class="right">'+num(m.open)+'</td></tr>'
+  +'<tr><td>Tickets resolved</td><td class="right">'+num(m.resolved)+'</td></tr>'
+  +'<tr><td>Upcoming appointments</td><td class="right">'+num(x.appointments.upcoming)+'</td></tr>'
+  +'<tr><td>Billed</td><td class="right">'+money(inv.billed)+'</td></tr>'
+  +'<tr><td>Collected</td><td class="right">'+money(inv.collected)+'</td></tr>'
+  +'<tr><td>Outstanding</td><td class="right">'+money(inv.outstanding)+'</td></tr>'
+  +'</table></div></div>';
+  html+='</div>';
+  $s("#view").innerHTML=html;
+  }catch(e){$s("#view").innerHTML=errBlock(e);}
+};
+function kpi(k,v,sub){return '<div class="kpi"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div><div class="sub">'+esc(sub||"")+'</div></div>';}
+function leaseSummary(l){l=l||{};return Object.keys(l).map(function(k){return l[k]+" "+k;}).join("  ·  ")||"none";}
+function revenueChart(points){
+  points=points||[];if(!points.length)return '<div class="empty">No revenue records</div>';
+  var max=Math.max.apply(null,points.map(function(p){return Number(p.amount);}))||1;
+  return '<div class="bars">'+points.slice(-14).map(function(p){var h=Math.max(3,(Number(p.amount)/max)*100);return '<div class="b" title="'+esc(p.period)+': '+money(p.amount)+'" style="height:'+h+'%"><span>'+esc(String(p.period).slice(0,7))+'</span></div>';}).join("")+'</div>';
+}
+function errBlock(e){return '<div class="panel"><div class="panel-body"><div class="empty">'+(e&&(e.message||(e.data&&(e.data.error||e.data.detail))))+'</div></div></div>';}
+
+/* ============ PROPERTIES ============ */
+RENDER.properties=async function(){
+  var res=await api("/properties/?page_size=100");var L=listData(res);
+  var b=actionBtn("+ Property");b.onclick=propertyForm;
+  var rows=L.items.map(function(p){
+  return '<tr><td><strong>'+esc(p.name)+'</strong><div class="sub">'+esc(p.address_line||"")+', '+esc(p.city||"")+'</div></td>'
+  +'<td>'+esc(p.manager?p.manager.name:"—")+'</td>'
+  +'<td>'+num(p.units_count)+'</td>'
+  +'<td class="right"><button class="btn ghost sm" data-detail="'+p.id+'">Units</button> <button class="btn ghost sm" data-edit="'+p.id+'">Edit</button> <button class="btn danger sm" data-del="'+p.id+'">Delete</button></td></tr>';
+  }).join("");
+  $s("#view").innerHTML=panel("Properties ("+L.count+")",'<table><thead><tr><th>Property</th><th>Manager</th><th>Units</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" class="empty">None</td></tr>')+'</tbody></table>');
+  $sa("[data-edit]").forEach(function(x){x.onclick=function(){propertyForm(this.getAttribute("data-edit"));};});
+  $sa("[data-detail]").forEach(function(x){x.onclick=function(){propertyDetail(this.getAttribute("data-detail"));};});
+  $sa("[data-del]").forEach(function(x){x.onclick=async function(){if(!confirm("Soft-delete this property?"))return;try{await api("/properties/"+this.getAttribute("data-del")+"/",{method:"DELETE"});toast("Deleted","good");go("properties",true);}catch(e){toast(e.message,"bad");}};});
+};
+async function managerOptions(sel){
+  try{var r=await api("/users/?page_size=100&ordering=name");var us=listData(r).items.filter(function(u){return /manager/i.test(u.role_name||"");});return options([{id:"",name:"— none —"}].concat(us.map(function(u){return {id:u.id,name:u.name+" ("+u.email+")"};})),"id","name",sel);}catch(e){return options([{id:"",name:"— none —"}],"id","name",sel);}
+}
+async function propertyForm(id){
+  var p={};if(id){try{p=(await api("/properties/"+id+"/")).data;}catch(e){}}
+  var mgr=await managerOptions(p.manager&&p.manager.id);
+  openModal(id?"Edit property":"New property",
+  field("Name",'<input id="f_name" value="'+esc(p.name||"")+'">')
+  +'<div class="grid grid2">'+field("Address",'<input id="f_addr" value="'+esc(p.address_line||"")+'">')+field("City",'<input id="f_city" value="'+esc(p.city||"")+'">')+'</div>'
+  +'<div class="grid grid2">'+field("State/Region",'<input id="f_state" value="'+esc(p.state||"")+'">')+field("Country",'<input id="f_country" value="'+esc(p.country||"")+'">')+'</div>'
+  +'<div class="grid grid2">'+field("Postal code",'<input id="f_post" value="'+esc(p.postal_code||"")+'">')+field("Manager",'<select id="f_mgr">'+mgr+'</select>')+'</div>'
+  +field("Description",'<textarea id="f_desc" rows="2">'+esc(p.description||"")+'</textarea>'),
+  '<button class="btn ghost" onclick="CRM.close()">Cancel</button><button class="btn" id="saveProp">Save</button>');
+  $s("#saveProp").onclick=async function(){
+  var body={name:$s("#f_name").value,address_line:$s("#f_addr").value,city:$s("#f_city").value,state:$s("#f_state").value,country:$s("#f_country").value,postal_code:$s("#f_post").value,description:$s("#f_desc").value};
+  var m=$s("#f_mgr").value;if(m)body.manager_id=m;
+  try{if(id)await api("/properties/"+id+"/",{method:"PATCH",body:body});else await api("/properties/",{method:"POST",body:body});toast("Saved","good");closeModal();go("properties",true);}catch(e){toast(e.message,"bad");}
+  };
+}
+async function propertyDetail(id){
+  var p=(await api("/properties/"+id+"/")).data;
+  var us=p.units||[];
+  var rows=us.map(function(u){return '<tr><td><strong>'+esc(u.unit_number)+'</strong></td><td>'+esc(u.type)+'</td><td>'+money(u.rent_amount)+'</td><td>'+pillFor(u.status)+'</td></tr>';}).join("");
+  openModal(p.name+" — units",
+  '<div class="sub" style="margin-bottom:8px">'+esc(p.address_line||"")+', '+esc(p.city||"")+'  ·  Manager: '+esc(p.manager?p.manager.name:"—")+'</div>'
+  +'<table><thead><tr><th>Unit</th><th>Type</th><th>Rent</th><th>Status</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" class="empty">No units</td></tr>')+'</tbody></table>'
+  +'<div style="margin-top:14px"><div style="font-weight:700;margin-bottom:6px">Add unit</div>'
+  +'<div class="grid grid2">'+field("Unit number",'<input id="u_num">')+field("Rent",'<input id="u_rent" type="number" step="0.01" value="0">')+'</div>'
+  +'<div class="row">'+'<select id="u_type" style="max-width:160px">'+options(["apartment","office","house","shop","warehouse","other"],null,null,"apartment")+'</select>'
+  +'<select id="u_status" style="max-width:160px">'+options(["vacant","occupied","maintenance","reserved"],null,null,"vacant")+'</select>'
+  +'<button class="btn sm" id="addUnit">Add unit</button></div></div>',
+  '<button class="btn ghost" onclick="CRM.close()">Close</button>');
+  $s("#addUnit").onclick=async function(){
+  try{await api("/properties/"+id+"/units/",{method:"POST",body:{unit_number:$s("#u_num").value,rent_amount:$s("#u_rent").value,type:$s("#u_type").value,status:$s("#u_status").value}});toast("Unit added","good");closeModal();propertyDetail(id);}catch(e){toast(e.message,"bad");}
+  };
+}
+
+/* ============ UNITS ============ */
+RENDER.units=async function(){
+  var res=await api("/units/?page_size=100&ordering=-rent_amount");var L=listData(res);
+  var rows=L.items.map(function(u){return '<tr><td><strong>'+esc(u.unit_number)+'</strong><div class="sub">'+esc(u.property_name||"")+'</div></td><td>'+esc(u.type)+'</td><td>'+money(u.rent_amount)+'</td><td>'+esc(u.bedrooms||"—")+'/'+esc(u.bathrooms||"—")+'</td><td>'+pillFor(u.status)+'</td><td class="right"><button class="btn ghost sm" data-edit="'+u.id+'">Edit</button> <button class="btn danger sm" data-del="'+u.id+'">Delete</button></td></tr>';}).join("");
+  $s("#view").innerHTML=panel("Units ("+L.count+")",'<table><thead><tr><th>Unit</th><th>Type</th><th>Rent</th><th>Bd/Ba</th><th>Status</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="empty">None (add units from a property)</td></tr>')+'</tbody></table>');
+  $sa("[data-edit]").forEach(function(x){x.onclick=function(){unitForm(this.getAttribute("data-edit"));};});
+  $sa("[data-del]").forEach(function(x){x.onclick=async function(){if(!confirm("Delete unit?"))return;try{await api("/units/"+this.getAttribute("data-del")+"/",{method:"DELETE"});toast("Deleted","good");go("units",true);}catch(e){toast(e.message,"bad");}};});
+};
+async function unitForm(id){
+  var u=(await api("/units/"+id+"/")).data;
+  openModal("Edit unit "+esc(u.unit_number),
+  field("Unit number",'<input id="f_num" value="'+esc(u.unit_number)+'">')
+  +'<div class="grid grid2">'+field("Type",'<select id="f_type">'+options(["apartment","office","house","shop","warehouse","other"],null,null,u.type)+'</select>')+field("Status",'<select id="f_status">'+options(["vacant","occupied","maintenance","reserved"],null,null,u.status)+'</select>')+'</div>'
+  +'<div class="grid grid2">'+field("Rent",'<input id="f_rent" type="number" step="0.01" value="'+esc(u.rent_amount)+'">')+field("Area sqft",'<input id="f_area" type="number" value="'+esc(u.area_sqft||"")+'">')+'</div>'
+  +'<div class="grid grid2">'+field("Bedrooms",'<input id="f_bed" type="number" value="'+esc(u.bedrooms||0)+'">')+field("Bathrooms",'<input id="f_bath" type="number" value="'+esc(u.bathrooms||0)+'">')+'</div>',
+  '<button class="btn ghost" onclick="CRM.close()">Cancel</button><button class="btn" id="saveUnit">Save</button>');
+  $s("#saveUnit").onclick=async function(){
+  var body={unit_number:$s("#f_num").value,type:$s("#f_type").value,status:$s("#f_status").value,rent_amount:$s("#f_rent").value,area_sqft:Number($s("#f_area").value)||null,bedrooms:Number($s("#f_bed").value)||0,bathrooms:Number($s("#f_bath").value)||0};
+  try{await api("/units/"+id+"/",{method:"PATCH",body:body});toast("Saved","good");closeModal();go("units",true);}catch(e){toast(e.message,"bad");}
+  };
+}
+
+/* ============ USERS ============ */
+RENDER.users=async function(){
+  var out;
+  try{out=await api("/users/?page_size=100&ordering=name");}catch(e){$s("#view").innerHTML='<div class="panel"><div class="panel-body"><div class="empty">'+esc(e.message||"Users list requires super-admin.")+'</div></div></div>';return;}
+  var L=listData(out);var b=actionBtn("+ User");b.onclick=userForm;
+  var rows=L.items.map(function(u){return '<tr><td><strong>'+esc(u.name)+'</strong><div class="sub">'+esc(u.email)+'</div></td><td>'+esc(u.role_name||"—")+'</td><td>'+pillFor(u.status)+'</td><td>'+esc(u.phone||"—")+'</td><td class="right"><button class="btn ghost sm" data-edit="'+u.id+'">Edit</button></td></tr>';}).join("");
+  $s("#view").innerHTML=panel("Users ("+L.count+")",'<table><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Phone</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="empty">None</td></tr>')+'</tbody></table>');
+  $sa("[data-edit]").forEach(function(x){x.onclick=function(){userForm(this.getAttribute("data-edit"));};});
+};
+async function rolesOptions(sel){try{var r=await api("/roles/");var roles=listData(r).items.length?listData(r).items:(Array.isArray(r.data)?r.data:[]);return options(roles.map(function(x){return {id:x.id,name:x.name};}),"id","name",sel);}catch(e){return "";}}
+async function userForm(id){
+  var u={};if(id){try{u=(await api("/users/"+id+"/")).data;}catch(e){}}
+  var roles=await rolesOptions(u.role);
+  var pw=id?"":field("Password",'<input id="f_pw" type="password" placeholder="min 8 chars, not all numeric">');
+  openModal(id?"Edit user":"New staff/user",
+  field("Name",'<input id="f_name" value="'+esc(u.name||"")+'">')
+  +field("Email",'<input id="f_email" value="'+esc(u.email||"")+'" '+(id?"disabled":"")+'>')
+  +pw
+  +'<div class="grid grid2">'+field("Role",'<select id="f_role">'+roles+'</select>')+field("Status",'<select id="f_status">'+options(["active","inactive","suspended"],null,null,u.status||"active")+'</select>')+'</div>'
+  +field("Phone",'<input id="f_phone" value="'+esc(u.phone||"")+'">'),
+  '<button class="btn ghost" onclick="CRM.close()">Cancel</button><button class="btn" id="saveUser">Save</button>');
+  $s("#saveUser").onclick=async function(){
+  try{
+  if(id){await api("/users/"+id+"/",{method:"PATCH",body:{name:$s("#f_name").value,role:$s("#f_role").value,status:$s("#f_status").value,phone:$s("#f_phone").value}});}
+  else{await api("/users/",{method:"POST",body:{name:$s("#f_name").value,email:$s("#f_email").value,password:$s("#f_pw").value,role:$s("#f_role").value,status:$s("#f_status").value,phone:$s("#f_phone").value}});}
+  toast("Saved","good");closeModal();go("users",true);
+  }catch(e){toast(e.message,"bad");}
+  };
+}
+
+/* ============ LEASES ============ */
+async function unitOptions(sel){try{var r=await api("/units/?page_size=100");return options(listData(r).items.map(function(u){return {id:u.id,name:u.unit_number+"  ·  "+(u.property_name||"")+"  ·  "+money(u.rent_amount)};}),"id","name",sel);}catch(e){return "";}}
+async function tenantOptions(sel){try{var r=await api("/users/?page_size=100&ordering=name");var ts=listData(r).items.filter(function(u){return u.tenant_id;});return options(ts.map(function(u){return {id:u.tenant_id,name:u.name+" ("+u.email+")"};}),"id","name",sel);}catch(e){return "";}}
+RENDER.leases=async function(){
+  var res=await api("/leases/?page_size=100");var L=listData(res);var b=actionBtn("+ Lease");b.onclick=leaseForm;
+  var rows=L.items.map(function(l){return '<tr><td><strong>'+esc(l.unit_number)+'</strong><div class="sub">'+esc(l.property_name||"")+'</div></td><td>'+esc(l.tenant?l.tenant.user.name:"—")+'</td><td>'+money(l.rent_amount)+'<div class="sub">'+esc(l.start_date)+'  to  '+esc(l.end_date)+'</div></td><td>'+pillFor(l.status)+'</td><td class="right"><button class="btn ghost sm" data-act="'+l.id+'">Manage</button></td></tr>';}).join("");
+  $s("#view").innerHTML=panel("Leases ("+L.count+")",'<table><thead><tr><th>Unit</th><th>Tenant</th><th>Rent</th><th>Status</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="empty">None</td></tr>')+'</tbody></table>');
+  $sa("[data-act]").forEach(function(x){x.onclick=function(){leaseActions(this.getAttribute("data-act"));};});
+};
+async function leaseForm(){
+  var units=await unitOptions();var tenants=await tenantOptions();
+  openModal("New lease",
+  field("Unit",'<select id="f_unit">'+units+'</select>')
+  +field("Tenant",'<select id="f_tenant">'+tenants+'</select>')
+  +'<div class="grid grid2">'+field("Start date",'<input id="f_start" type="date">')+field("End date",'<input id="f_end" type="date">')+'</div>'
+  +'<div class="grid grid2">'+field("Monthly rent",'<input id="f_rent" type="number" step="0.01" value="0">')+field("Deposit",'<input id="f_dep" type="number" step="0.01" value="0">')+'</div>'
+  +field("Terms",'<textarea id="f_terms" rows="2"></textarea>'),
+  '<button class="btn ghost" onclick="CRM.close()">Cancel</button><button class="btn" id="saveLease">Create</button>');
+  $s("#saveLease").onclick=async function(){
+  try{await api("/leases/",{method:"POST",body:{unit_id:$s("#f_unit").value,tenant_id:$s("#f_tenant").value,start_date:$s("#f_start").value,end_date:$s("#f_end").value,rent_amount:$s("#f_rent").value,deposit_amount:$s("#f_dep").value,terms:$s("#f_terms").value}});toast("Lease created","good");closeModal();go("leases",true);}catch(e){toast(e.message,"bad");}
+  };
+}
+async function leaseActions(id){
+  var l=(await api("/leases/"+id+"/")).data;
+  openModal("Lease — "+esc(l.unit_number),'<div class="sub" style="margin-bottom:10px">Tenant: '+esc(l.tenant?l.tenant.user.name:"—")+'  ·  '+esc(l.start_date)+'  to  '+esc(l.end_date)+'  ·  '+money(l.rent_amount)+'  ·  '+pillFor(l.status)+'</div>',
+  '<button class="btn ghost" onclick="CRM.close()">Close</button>');
+  var m=$s("#modalRoot .mbody");
+  function addBtn(label,fn,cls){var b=document.createElement("button");b.className="btn sm "+(cls||"ghost");b.textContent=label;b.style.margin="4px";b.onclick=fn;m.appendChild(b);}
+  function trans(path,body,label){return async function(){try{await api("/leases/"+id+"/"+path+"/",{method:"POST",body:body||{}});toast(label,"good");closeModal();go("leases",true);}catch(e){toast(e.message,"bad");}};}
+  var wrap=document.createElement("div");wrap.style.marginTop="10px";m.appendChild(wrap);
+  function addBtn2(label,fn,cls){var b=document.createElement("button");b.className="btn sm "+(cls||"ghost");b.textContent=label;b.style.margin="4px";b.onclick=fn;wrap.appendChild(b);}
+  if(l.status==="draft")addBtn2("Activate",trans("activate",{}, "Activated"));
+  if(l.status==="active"){addBtn2("Terminate",trans("terminate",{},"Terminated"),"danger");}
+  addBtn2("Generate invoices",async function(){try{await api("/leases/"+id+"/invoices/",{method:"POST",body:{}});toast("Invoices generated","good");}catch(e){toast(e.message,"bad");}});
+  addBtn2("Renew 12mo",async function(){try{await api("/leases/"+id+"/renew/",{method:"POST",body:{months:12}});toast("Renewed","good");closeModal();go("leases",true);}catch(e){toast(e.message,"bad");}});
+  var invs=document.createElement("div");invs.style.marginTop="14px";wrap.appendChild(invs);
+  try{var r=await api("/leases/"+id+"/invoices/");var items=listData(r).items;invs.innerHTML='<div style="font-weight:700;margin-bottom:6px">Invoices</div>'+'<table><tbody>'+(items.map(function(i){return '<tr><td>'+esc(i.description||"Rent")+'</td><td>'+money(i.amount)+'</td><td>'+pillFor(i.status)+'</td></tr>';}).join("")||'<tr><td class="empty">none</td></tr>')+'</tbody></table>';}catch(e){}
+}
+
+/* ============ INVOICES ============ */
+RENDER.invoices=async function(){
+  var res=await api("/invoices/?page_size=100&ordering=-due_date");var L=listData(res);
+  var rows=L.items.map(function(i){return '<tr><td><strong>'+esc(i.description||"Invoice")+'</strong><div class="sub">'+(i.tenant?esc(i.tenant.user.name):"")+'  ·  due '+esc(i.due_date)+'</div></td><td>'+money(i.amount)+'<div class="sub">bal '+money(i.balance)+'</div></td><td>'+pillFor(i.status)+'</td><td class="right"><button class="btn ghost sm" data-act="'+i.id+'">Actions</button></td></tr>';}).join("");
+  $s("#view").innerHTML=panel("Invoices ("+L.count+")",'<table><thead><tr><th>Invoice</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" class="empty">None</td></tr>')+'</tbody></table>');
+  $sa("[data-act]").forEach(function(x){x.onclick=function(){invoiceActions(this.getAttribute("data-act"));};});
+};
+async function invoiceActions(id){
+  var i=(await api("/invoices/"+id+"/")).data;
+  var methods=["cash","bank_transfer","mobile_money","card","other"];
+  openModal("Invoice "+(i.description||""),
+  '<div class="sub" style="margin-bottom:8px">'+money(i.amount)+'  ·  paid '+money(i.amount_paid)+'  ·  balance '+money(i.balance)+'  ·  '+pillFor(i.status)+'</div>'
+  +'<div class="grid grid2">'+field("Amount",'<input id="p_amt" type="number" step="0.01" value="'+esc(i.balance)+'">')+field("Method",'<select id="p_method">'+options(methods,null,null,"cash")+'</select>')+'</div>'
+  +field("Reference",'<input id="p_ref" placeholder="optional">'),
+  '<button class="btn ghost" onclick="CRM.close()">Close</button><button class="btn ghost" id="issueInv">Issue</button><button class="btn" id="payInv">Record payment</button>');
+  $s("#issueInv").onclick=async function(){try{await api("/invoices/"+id+"/issue/",{method:"POST",body:{}});toast("Issued","good");closeModal();go("invoices",true);}catch(e){toast(e.message,"bad");}};
+  $s("#payInv").onclick=async function(){try{await api("/invoices/"+id+"/pay/",{method:"POST",body:{amount:$s("#p_amt").value,method:$s("#p_method").value,reference:$s("#p_ref").value}});toast("Payment recorded","good");closeModal();go("invoices",true);}catch(e){toast(e.message,"bad");}};
+}
+
+/* ============ PAYMENTS ============ */
+RENDER.payments=async function(){
+  var res=await api("/payments/?page_size=100&ordering=-payment_date");var L=listData(res);
+  var rows=L.items.map(function(p){return '<tr><td><strong>'+money(p.amount)+'</strong><div class="sub">'+esc(p.reference||p.gateway||"—")+'</div></td><td>'+esc(p.tenant_name||"—")+'</td><td>'+esc(p.method||"—")+'</td><td>'+pillFor(p.status)+'</td><td>'+dt(p.payment_date)+'</td></tr>';}).join("");
+  $s("#view").innerHTML=panel("Payments ("+L.count+")",'<table><thead><tr><th>Amount</th><th>Tenant</th><th>Method</th><th>Status</th><th>Date</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="empty">None</td></tr>')+'</tbody></table>');
+};
+
+/* ============ MAINTENANCE ============ */
+async function userOptions(sel,roleHint){try{var r=await api("/users/?page_size=100&ordering=name");var us=listData(r).items.filter(function(u){return !roleHint||new RegExp(roleHint,"i").test(u.role_name||"");});return options(us.map(function(u){return {id:u.id,name:u.name+" ("+(u.role_name||"")+")"};}),"id","name",sel);}catch(e){return options([],"id","name",sel);}}
+RENDER.maintenance=async function(){
+  var res=await api("/tickets/?page_size=100&ordering=-created_at");var L=listData(res);var b=actionBtn("+ Ticket");b.onclick=ticketForm;
+  var rows=L.items.map(function(t){return '<tr><td><strong>'+esc(t.title)+'</strong><div class="sub">'+esc(t.unit_number||"")+'  ·  '+esc(t.property_name||"")+'</div></td><td>'+pillFor(t.priority)+'</td><td>'+pillFor(t.status)+'</td><td>'+esc(t.assigned_to?t.assigned_to.name:"—")+'</td><td class="right"><button class="btn ghost sm" data-act="'+t.id+'">Open</button></td></tr>';}).join("");
+  $s("#view").innerHTML=panel("Maintenance tickets ("+L.count+")",'<table><thead><tr><th>Ticket</th><th>Priority</th><th>Status</th><th>Assignee</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="empty">None</td></tr>')+'</tbody></table>');
+  $sa("[data-act]").forEach(function(x){x.onclick=function(){ticketDetail(this.getAttribute("data-act"));};});
+};
+async function ticketForm(){
+  var units=await unitOptions();var tenants=await tenantOptions();
+  openModal("New maintenance ticket",
+  field("Unit",'<select id="f_unit">'+units+'</select>')
+  +'<div class="grid grid2">'+field("Title",'<input id="f_title">')+field("Priority",'<select id="f_prio">'+options(["low","medium","high","urgent"],null,null,"medium")+'</select>')+'</div>'
+  +field("Reported by (tenant, optional)",'<select id="f_tenant"><option value="">— staff —</option>'+tenants+'</select>')
+  +field("Description",'<textarea id="f_desc" rows="3"></textarea>'),
+  '<button class="btn ghost" onclick="CRM.close()">Cancel</button><button class="btn" id="saveTicket">Create</button>');
+  $s("#saveTicket").onclick=async function(){
+  var body={unit_id:$s("#f_unit").value,title:$s("#f_title").value,priority:$s("#f_prio").value,description:$s("#f_desc").value};if($s("#f_tenant").value)body.tenant_id=$s("#f_tenant").value;
+  try{await api("/tickets/",{method:"POST",body:body});toast("Ticket created","good");closeModal();go("maintenance",true);}catch(e){toast(e.message,"bad");}
+  };
+}
+async function ticketDetail(id){
+  var t=(await api("/tickets/"+id+"/")).data;
+  var statuses=["open","assigned","in_progress","resolved","closed","cancelled"];
+  var users=await userOptions();
+  openModal("Ticket — "+esc(t.title),'<div class="sub" style="margin-bottom:8px">'+esc(t.unit_number||"")+'  ·  '+esc(t.property_name||"")+'  ·  priority '+esc(t.priority)+'  ·  '+pillFor(t.status)+'</div>'
+  +'<div style="white-space:pre-wrap;margin-bottom:10px">'+esc(t.description||"")+'</div>'
+  +'<div class="grid grid2">'+field("Assign to",'<select id="t_assign"><option value="">—</option>'+users+'</select>')+field("Set status",'<select id="t_status">'+options(statuses,null,null,t.status)+'</select>')+'</div>'
+  +field("Resolution notes",'<textarea id="t_notes" rows="2"></textarea>')
+  +'<div style="font-weight:700;margin:12px 0 6px">Conversation</div><div id="t_thread" class="sub">Loading…</div>'
+  +'<div class="row" style="margin-top:8px"><input id="t_msg" placeholder="Write a message…"><button class="btn sm" id="t_send">Send</button></div>',
+  '<button class="btn ghost" onclick="CRM.close()">Close</button><button class="btn ghost" id="t_doAssign">Assign</button><button class="btn" id="t_doStatus">Update status</button>');
+  async function loadThread(){try{var r=await api("/tickets/"+id+"/messages/");var items=listData(r).items;var box=$s("#t_thread");box.className="";box.innerHTML=items.map(function(m){return '<div style="border-bottom:1px solid var(--line);padding:6px 0"><strong>'+esc(m.sender?m.sender.name:"?")+'</strong> <span class="sub">'+dt(m.created_at)+'</span><div>'+esc(m.content)+'</div></div>';}).join("")||'<div class="empty">No messages</div>';}catch(e){$s("#t_thread").textContent="—";}}
+  loadThread();
+  $s("#t_send").onclick=async function(){if(!$s("#t_msg").value.trim())return;try{await api("/tickets/"+id+"/messages/",{method:"POST",body:{content:$s("#t_msg").value}});$s("#t_msg").value="";loadThread();}catch(e){toast(e.message,"bad");}};
+  $s("#t_doAssign").onclick=async function(){if(!$s("#t_assign").value){toast("Pick an assignee","bad");return;}try{await api("/tickets/"+id+"/assign/",{method:"POST",body:{assigned_to:$s("#t_assign").value}});toast("Assigned","good");ticketDetail(id);}catch(e){toast(e.message,"bad");}};
+  $s("#t_doStatus").onclick=async function(){try{await api("/tickets/"+id+"/status/",{method:"POST",body:{status:$s("#t_status").value,resolution_notes:$s("#t_notes").value}});toast("Updated","good");closeModal();go("maintenance",true);}catch(e){toast(e.message,"bad");}};
+}
+
+/* ============ APPOINTMENTS ============ */
+async function propertyOptions(sel){try{var r=await api("/properties/?page_size=100");return options(listData(r).items.map(function(p){return {id:p.id,name:p.name};}),"id","name",sel);}catch(e){return "";}}
+RENDER.appointments=async function(){
+  var res=await api("/appointments/?page_size=100&ordering=date");var L=listData(res);var b=actionBtn("+ Appointment");b.onclick=apptForm;
+  var rows=L.items.map(function(a){return '<tr><td><strong>'+esc(a.title)+'</strong><div class="sub">'+esc(a.property_name||"")+(a.unit_number?"  ·  "+esc(a.unit_number):"")+'</div></td><td>'+esc(a.type)+'</td><td>'+dt(a.date)+'</td><td>'+esc(a.assigned_to?a.assigned_to.name:"—")+'</td><td>'+pillFor(a.status)+'</td><td class="right"><button class="btn ghost sm" data-act="'+a.id+'">Manage</button></td></tr>';}).join("");
+  $s("#view").innerHTML=panel("Appointments ("+L.count+")",'<table><thead><tr><th>Title</th><th>Type</th><th>When</th><th>Assignee</th><th>Status</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="empty">None</td></tr>')+'</tbody></table>');
+  $sa("[data-act]").forEach(function(x){x.onclick=function(){apptActions(this.getAttribute("data-act"));};});
+};
+async function apptForm(){
+  var props=await propertyOptions();var users=await userOptions();
+  openModal("New appointment",
+  field("Title",'<input id="f_title">')
+  +'<div class="grid grid2">'+field("Property",'<select id="f_prop">'+props+'</select>')+field("Type",'<select id="f_type">'+options(["viewing","inspection","maintenance","move_in","move_out"],null,null,"viewing")+'</select>')+'</div>'
+  +'<div class="grid grid2">'+field("Date & time",'<input id="f_date" type="datetime-local">')+field("Duration (min)",'<input id="f_dur" type="number" value="30">')+'</div>'
+  +field("Assigned to",'<select id="f_assign">'+users+'</select>')
+  +field("Notes",'<textarea id="f_notes" rows="2"></textarea>'),
+  '<button class="btn ghost" onclick="CRM.close()">Cancel</button><button class="btn" id="saveAppt">Create</button>');
+  $s("#saveAppt").onclick=async function(){
+  var d=$s("#f_date").value;if(!d){toast("Pick a date/time","bad");return;}
+  var body={title:$s("#f_title").value,property_id:$s("#f_prop").value,type:$s("#f_type").value,date:new Date(d).toISOString(),duration_minutes:Number($s("#f_dur").value)||30,assigned_to:$s("#f_assign").value,notes:$s("#f_notes").value};
+  try{await api("/appointments/",{method:"POST",body:body});toast("Created","good");closeModal();go("appointments",true);}catch(e){toast(e.message,"bad");}
+  };
+}
+async function apptActions(id){
+  var a=(await api("/appointments/"+id+"/")).data;
+  openModal("Appointment — "+esc(a.title),'<div class="sub" style="margin-bottom:10px">'+dt(a.date)+'  ·  '+esc(a.type)+'  ·  '+esc(a.property_name||"")+'  ·  '+pillFor(a.status)+'</div>'
+  +'<div class="grid grid2">'+field("Reschedule to",'<input id="r_date" type="datetime-local">')+field("Duration",'<input id="r_dur" type="number" value="'+esc(a.duration_minutes||30)+'">')+'</div>',
+  '<button class="btn ghost" onclick="CRM.close()">Close</button><button class="btn" id="r_go">Reschedule</button>');
+  var m=$s("#modalRoot .mbody");var wrap=document.createElement("div");wrap.style.marginTop="12px";m.appendChild(wrap);
+  function tb(label,path,cls){var btn=document.createElement("button");btn.className="btn sm "+(cls||"ghost");btn.style.margin="4px";btn.textContent=label;btn.onclick=async function(){try{await api("/appointments/"+id+"/"+path+"/",{method:"POST",body:{}});toast(label,"good");closeModal();go("appointments",true);}catch(e){toast(e.message,"bad");}};wrap.appendChild(btn);}
+  tb("Confirm","confirm");tb("Complete","complete");tb("No-show","no-show");tb("Cancel","cancel","danger");
+  $s("#r_go").onclick=async function(){var d=$s("#r_date").value;if(!d){toast("Pick a date","bad");return;}try{await api("/appointments/"+id+"/reschedule/",{method:"POST",body:{date:new Date(d).toISOString(),duration_minutes:Number($s("#r_dur").value)||30}});toast("Rescheduled","good");closeModal();go("appointments",true);}catch(e){toast(e.message,"bad");}};
+}
+
+/* ============ CHAT ============ */
+RENDER.chat=async function(){
+  if(!S.token){toast("Sign in again","bad");return;}
+  connectWS();
+  $s("#view").innerHTML='<div class="chatwrap"><div class="chat-list" id="chatList"><div class="empty">Loading…</div></div>'
+  +'<div class="thread"><div class="panel-head"><div style="font-weight:700" id="chatPeerName">Select a conversation</div><button class="btn ghost sm" id="chatNew">+ New chat</button></div>'
+  +'<div class="msgs" id="chatMsgs"><div class="empty">Pick someone to message</div></div>'
+  +'<div class="chat-in"><input id="chatInput" placeholder="Type a message…" disabled><button class="btn" id="chatSend" disabled>Send</button></div></div></div>';
+  $s("#chatNew").onclick=chatNew;
+  $s("#chatSend").onclick=chatSendMsg;
+  $s("#chatInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();chatSendMsg();}});
+  loadConversations();
+};
+async function loadConversations(){
+  try{
+  var res=await api("/chat/conversations/");var items=listData(res).items;
+  var box=$s("#chatList");if(!box)return;
+  box.innerHTML=items.map(function(c){return '<div class="conv'+(S.chatRoom===c.roomId?" active":"")+'" data-room="'+esc(c.roomId)+'" data-peer="'+esc(c.peerId)+'" data-name="'+esc(c.peer?c.peer.name:"?")+'"><div class="row" style="justify-content:space-between"><strong>'+esc(c.peer?c.peer.name:"?")+'</strong>'+(c.unreadCount?'<span class="pill info">'+c.unreadCount+'</span>':"")+'</div><div class="sub" style="overflow:hidden;text-overflow:ellipsis">'+esc(c.lastMessage?c.lastMessage.content:"")+'</div></div>';}).join("")||'<div class="empty">No conversations yet</div>';
+  $sa(".conv",box).forEach(function(el){el.onclick=function(){openRoom(this.getAttribute("data-room"),this.getAttribute("data-peer"),this.getAttribute("data-name"));};});
+  }catch(e){$s("#chatList").innerHTML='<div class="empty">'+esc(e.message)+'</div>';}
+}
+async function openRoom(roomId,peerId,peerName){
+  S.chatRoom=roomId;S.chatPeer=peerId;
+  $s("#chatPeerName").textContent=peerName||"Conversation";
+  $s("#chatInput").disabled=false;$s("#chatSend").disabled=false;
+  S.chat=[{peerName:peerName}];
+  await loadMessages();
+  try{await api("/chat/rooms/"+roomId+"/read/",{method:"POST",body:{}});loadConversations();}catch(e){}
+}
+async function loadMessages(){
+  var box=$s("#chatMsgs");if(!box)return;
+  try{var res=await api("/chat/rooms/"+S.chatRoom+"/messages/");var msgs=(res.data&&res.data.messages)||[];var meId=S.me&&S.me.id;
+  box.innerHTML=msgs.map(function(m){return msgHTML(m,meId);}).join("")||'<div class="empty">No messages</div>';box.scrollTop=box.scrollHeight;
+  }catch(e){box.innerHTML='<div class="empty">'+esc(e.message)+'</div>';}
+}
+function msgHTML(m,meId){
+  var mine=m.senderId===meId;var name=m.sender?m.sender.name:"";var content=m.attachmentUrl?('<a href="'+esc(m.attachmentUrl)+'" target="_blank">'+esc(m.fileName||"attachment")+'</a>'):esc(m.content);
+  return '<div class="msg'+(mine?" me":"")+'"><div>'+content+'</div><div class="meta">'+esc(mine?"You":name)+'  ·  '+dt(m.timestamp)+'</div></div>';
+}
+async function chatSendMsg(){
+  var inp=$s("#chatInput");if(!inp||!inp.value.trim()||!S.chatPeer)return;
+  var text=inp.value;inp.value="";
+  try{await api("/chat/messages/",{method:"POST",body:{receiverId:S.chatPeer,content:text}});await loadMessages();loadConversations();}catch(e){toast(e.message,"bad");}
+}
+async function chatNew(){
+  var q=prompt("Search user by name/email:");if(!q)return;
+  try{var res=await api("/chat/users/?q="+encodeURIComponent(q));var users=listData(res).items;if(!users.length){toast("No users found","bad");return;}
+  var u=users[0];var r=await api("/chat/rooms/with/"+u.userId+"/");openRoom(r.data.roomId,u.userId,u.displayName);}
+  catch(e){toast(e.message,"bad");}
+}
+function connectWS(){
+  if(S.ws&&S.ws.readyState<=1)return;
+  try{
+  var proto=location.protocol==="https:"?"wss":"ws";
+  S.ws=new WebSocket(proto+"://"+location.host+"/ws/chat/?token="+encodeURIComponent(S.token));
+  S.ws.onmessage=function(ev){var d;try{d=JSON.parse(ev.data);}catch(e){return;}if(d.type==="chat.new_message"&&d.message){if(S.view==="chat"&&d.message.roomId===S.chatRoom)loadMessages();if(S.view==="chat")loadConversations();}};
+  S.ws.onclose=function(){S.ws=null;};
+  }catch(e){}
+}
+
+/* ============ NOTIFICATIONS ============ */
+RENDER.notifications=async function(){
+  var res=await api("/notifications/?page_size=100&ordering=-created_at");var L=listData(res);
+  var b=actionBtn("Mark all read");b.onclick=async function(){try{await api("/notifications/read_all/",{method:"POST",body:{}});toast("All read","good");go("notifications",true);}catch(e){toast(e.message,"bad");}};
+  var rows=L.items.map(function(n){return '<tr style="'+(n.read_status?"":"background:rgba(91,140,255,.06)")+'"><td><strong>'+esc(n.title)+'</strong><div class="sub">'+esc(n.message)+'</div></td><td>'+esc(n.type)+'</td><td>'+dt(n.created_at)+'</td><td class="right">'+(n.read_status?'<span class="pill ok">read</span>':'<button class="btn ghost sm" data-read="'+n.id+'">Mark read</button>')+'</td></tr>';}).join("");
+  $s("#view").innerHTML=panel("Notifications ("+L.count+")",'<table><thead><tr><th>Notification</th><th>Type</th><th>When</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" class="empty">None</td></tr>')+'</tbody></table>');
+  $sa("[data-read]").forEach(function(x){x.onclick=async function(){try{await api("/notifications/"+this.getAttribute("data-read")+"/",{method:"PATCH",body:{read_status:true}});go("notifications",true);}catch(e){toast(e.message,"bad");}};});
+};
+
+/* ============ REPORTS ============ */
+RENDER.reports=async function(){
+  $s("#view").innerHTML='<div class="row" style="margin-bottom:12px"><button class="btn ghost sm rep" data-r="occupancy">Occupancy</button><button class="btn ghost sm rep" data-r="revenue">Revenue</button><button class="btn ghost sm rep" data-r="arrears">Arrears</button><button class="btn ghost sm rep" data-r="maintenance">Maintenance</button><button class="btn ghost sm rep" data-r="leases">Leases</button></div><div id="repBody" class="panel"><div class="panel-body empty">Choose a report</div></div>';
+  $sa(".rep").forEach(function(x){x.onclick=function(){report(this.getAttribute("data-r"));};});
+  report("occupancy");
+};
+async function report(kind){
+  var box=$s("#repBody");box.innerHTML='<div class="panel-body empty">Loading…</div>';
+  try{
+  if(kind==="occupancy"){var d=(await api("/reports/occupancy/")).data;
+  box.innerHTML='<div class="panel-head"><div style="font-weight:700">Occupancy</div><div class="sub">overall '+pct(d.totals.occupancy_rate)+'</div></div><div class="panel-body"><table><thead><tr><th>Property</th><th>Units</th><th>Occupied</th><th>Vacant</th><th>Rate</th></tr></thead><tbody>'+d.items.map(function(i){return '<tr><td>'+esc(i.property_name)+'</td><td>'+i.total_units+'</td><td>'+i.occupied+'</td><td>'+i.vacant+'</td><td>'+pct(i.occupancy_rate)+'<div class="bar" style="margin-top:4px"><i style="width:'+(i.occupancy_rate*100)+'%"></i></div></td></tr>';}).join("")+'</tbody></table></div>';}
+  else if(kind==="revenue"){var r=(await api("/reports/revenue/?interval=month")).data;
+  box.innerHTML='<div class="panel-head"><div style="font-weight:700">Revenue</div><div class="sub">total '+money(r.total)+'</div></div><div class="panel-body">'+revenueChart(r.points)+'<div class="sub" style="margin-top:22px">By method: '+Object.keys(r.by_method||{}).map(function(k){return esc(k)+" "+money(r.by_method[k]);}).join("  ·  ")+'</div></div>';}
+  else if(kind==="arrears"){var a=(await api("/reports/arrears/")).data;
+  box.innerHTML='<div class="panel-head"><div style="font-weight:700">Arrears</div><div class="sub">outstanding '+money(a.total_outstanding)+'</div></div><div class="panel-body"><table><thead><tr><th>Bucket</th><th>Count</th><th>Amount</th></tr></thead><tbody>'+a.buckets.map(function(b){return '<tr><td>'+esc(b.label)+'</td><td>'+b.count+'</td><td>'+money(b.amount)+'</td></tr>';}).join("")+'</tbody></table><div style="font-weight:700;margin:12px 0 6px">Top debtors</div><table><tbody>'+a.debtors.slice(0,10).map(function(d2){return '<tr><td>'+esc(d2.tenant_name)+'</td><td class="right">'+money(d2.outstanding)+'</td></tr>';}).join("")+'</tbody></table></div>';}
+  else if(kind==="maintenance"){var m=(await api("/reports/maintenance/")).data;
+  box.innerHTML='<div class="panel-head"><div style="font-weight:700">Maintenance</div><div class="sub">total '+m.total+'  ·  resolved '+m.resolved+'</div></div><div class="panel-body"><div class="grid grid2"><div><div style="font-weight:700;margin-bottom:6px">By status</div><table><tbody>'+objs(m.by_status)+'</tbody></table></div><div><div style="font-weight:700;margin-bottom:6px">By priority</div><table><tbody>'+objs(m.by_priority)+'</tbody></table></div></div><div class="sub" style="margin-top:10px">Avg resolution: '+(m.avg_resolution_hours==null?"—":Number(m.avg_resolution_hours).toFixed(1)+" h")+'</div></div>';}
+  else if(kind==="leases"){var l=(await api("/reports/leases/")).data;
+  box.innerHTML='<div class="panel-head"><div style="font-weight:700">Leases</div></div><div class="panel-body"><table><tbody>'+objs(l.by_status)+'<tr><td>Expiring <=30d</td><td class="right">'+l.expiring_30+'</td></tr><tr><td>Expiring <=60d</td><td class="right">'+l.expiring_60+'</td></tr><tr><td>Expiring <=90d</td><td class="right">'+l.expiring_90+'</td></tr></tbody></table></div>';}
+  }catch(e){box.innerHTML='<div class="panel-body"><div class="empty">'+esc(e.message)+'</div></div>';}
+}
+function objs(o){o=o||{};var ks=Object.keys(o);if(!ks.length)return '<tr><td class="empty">none</td></tr>';return ks.map(function(k){return '<tr><td>'+esc(k.replace(/_/g," "))+'</td><td class="right">'+esc(o[k])+'</td></tr>';}).join("");}
+
+/* ---------- misc ---------- */
+function panel(title,body){return '<div class="panel"><div class="panel-head"><div style="font-weight:700">'+esc(title)+'</div></div><div class="panel-body">'+body+'</div></div>';}
+window.CRM={close:closeModal};
+
+/* ---------- boot ---------- */
+(async function boot(){
+  if(S.token){
+  try{var me=await api("/auth/me/");S.me=me.data;showApp();paintWho();go("dashboard");return;}catch(e){}
+  }
+  signOut();
+})();
+})();
+</script>
+</body>
+</html>
